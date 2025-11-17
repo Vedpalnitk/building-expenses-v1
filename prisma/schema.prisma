@@ -34,80 +34,108 @@ enum ShareStrategy {
   CUSTOM
 }
 
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  COMPLETE
+}
+
+enum VendorPaymentStatus {
+  PAID
+  DUE
+  SCHEDULED
+}
+
 model House {
-  id          String    @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
   address     String?
   description String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  floors      Floor[]
-  categories  ExpenseCategory[]
-  expenses    Expense[]
-  ledgerEntries LedgerEntry[]
-  payments    Payment[]
-  users       User[]
-  projects    RenovationProject[]
+  floors         Floor[]
+  categories     ExpenseCategory[]
+  expenses       Expense[]
+  ledgerEntries  LedgerEntry[]
+  payments       Payment[]
+  users          User[]
+  projects       Project[]
+  vendorPayments VendorPayment[]
+  residents      Resident[]
+
+  @@map("house")
 }
 
 model Floor {
-  id           String    @id @default(cuid())
-  houseId      String
-  label        String
-  occupants    String?
-  shareWeight  Decimal?  @db.Decimal(5, 2)
-  meterNumber  String?
-  archived     Boolean   @default(false)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id          String   @id @default(cuid())
+  houseId     String
+  label       String
+  occupants   String?
+  shareWeight Decimal? @db.Decimal(5, 2)
+  meterNumber String?
+  archived    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
-  house        House     @relation(fields: [houseId], references: [id], onDelete: Cascade)
-  paidExpenses Expense[] @relation("paidByFloor")
-  shares       ExpenseShare[]
-  paymentsFrom Payment[] @relation("paymentFrom")
-  paymentsTo   Payment[] @relation("paymentTo")
-  members      UserFloor[]
+  house            House                  @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  paidExpenses     Expense[]              @relation("paidByFloor")
+  shares           ExpenseShare[]
+  paymentsFrom     Payment[]              @relation("paymentFrom")
+  paymentsTo       Payment[]              @relation("paymentTo")
+  members          UserFloor[]
+  balanceSnapshots FloorBalanceSnapshot[]
+  vendorPayments   VendorPayment[]
+  residents        Resident[]
+
+  @@unique([houseId, label])
+  @@map("floor")
 }
 
 model ExpenseCategory {
-  id              String         @id @default(cuid())
+  id              String        @id @default(cuid())
   houseId         String?
   name            String
   description     String?
-  type            ExpenseType    @default(MAINTENANCE)
-  defaultStrategy ShareStrategy  @default(EQUAL)
+  type            ExpenseType   @default(MAINTENANCE)
+  defaultStrategy ShareStrategy @default(EQUAL)
   defaultPayload  Json?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
-  house           House?         @relation(fields: [houseId], references: [id], onDelete: SetNull)
-  expenses        Expense[]
+  house    House?    @relation(fields: [houseId], references: [id], onDelete: SetNull)
+  expenses Expense[]
+
+  @@unique([houseId, name])
+  @@map("expense_category")
 }
 
 model Expense {
-  id             String         @id @default(cuid())
+  id             String        @id @default(cuid())
   houseId        String
   categoryId     String?
   paidByFloorId  String?
   date           DateTime
   description    String
   vendor         String?
-  amount         Decimal        @db.Decimal(12, 2)
-  type           ExpenseType    @default(MAINTENANCE)
-  shareStrategy  ShareStrategy  @default(EQUAL)
+  amount         Decimal       @db.Decimal(12, 2)
+  type           ExpenseType   @default(MAINTENANCE)
+  shareStrategy  ShareStrategy @default(EQUAL)
   sharePayload   Json?
   notes          String?
   attachmentKeys String[]
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  projectId      String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
-  house          House          @relation(fields: [houseId], references: [id], onDelete: Cascade)
-  category       ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  paidByFloor    Floor?         @relation("paidByFloor", fields: [paidByFloorId], references: [id], onDelete: SetNull)
-  shares         ExpenseShare[]
-  renovationItem RenovationItem? @relation("RenovationExpense")
-  ledgerEntries  LedgerEntry[]
+  house         House            @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  category      ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  paidByFloor   Floor?           @relation("paidByFloor", fields: [paidByFloorId], references: [id], onDelete: SetNull)
+  shares        ExpenseShare[]
+  project       Project?         @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  ledgerEntries LedgerEntry[]
+
+  @@map("expense")
 }
 
 model ExpenseShare {
@@ -118,10 +146,11 @@ model ExpenseShare {
   percentage Decimal? @db.Decimal(5, 2)
   note       String?
 
-  expense    Expense  @relation(fields: [expenseId], references: [id], onDelete: Cascade)
-  floor      Floor    @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  floor   Floor   @relation(fields: [floorId], references: [id], onDelete: Cascade)
 
   @@unique([expenseId, floorId])
+  @@map("expense_share")
 }
 
 model Payment {
@@ -134,57 +163,87 @@ model Payment {
   note        String?
   reference   String?
   createdAt   DateTime @default(now())
+  recordedOn  DateTime @default(now())
 
-  house       House    @relation(fields: [houseId], references: [id], onDelete: Cascade)
-  fromFloor   Floor    @relation("paymentFrom", fields: [fromFloorId], references: [id], onDelete: Cascade)
-  toFloor     Floor    @relation("paymentTo", fields: [toFloorId], references: [id], onDelete: Cascade)
+  house     House @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  fromFloor Floor @relation("paymentFrom", fields: [fromFloorId], references: [id], onDelete: Cascade)
+  toFloor   Floor @relation("paymentTo", fields: [toFloorId], references: [id], onDelete: Cascade)
+
+  @@map("payment")
 }
 
-model RenovationProject {
-  id          String           @id @default(cuid())
+model Project {
+  id          String        @id @default(cuid())
   houseId     String
   name        String
-  description String?
-  status      String           @default("PLANNING")
-  budget      Decimal?         @db.Decimal(12, 2)
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  category    String
+  status      ProjectStatus @default(PLANNING)
+  estimate    Decimal?      @db.Decimal(12, 2)
+  allocated   Decimal?      @db.Decimal(12, 2)
+  dueDate     DateTime?
+  attachments String[]
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
-  house       House            @relation(fields: [houseId], references: [id], onDelete: Cascade)
-  items       RenovationItem[]
+  house    House     @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  expenses Expense[]
+
+  @@map("project")
 }
 
-model RenovationItem {
-  id          String   @id @default(cuid())
-  projectId   String
-  expenseId   String?  @unique
-  title       String
-  scheduledAt DateTime?
-  amount      Decimal? @db.Decimal(12, 2)
-  status      String   @default("PENDING")
-  notes       String?
+model FloorBalanceSnapshot {
+  id         String   @id @default(cuid())
+  floorId    String
+  balance    Decimal  @db.Decimal(12, 2)
+  note       String?
+  recordedAt DateTime @default(now())
 
-  project     RenovationProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  expense     Expense?          @relation("RenovationExpense", fields: [expenseId], references: [id], onDelete: SetNull)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+
+  @@map("floor_balance_snapshot")
+}
+
+model VendorPayment {
+  id          String              @id @default(cuid())
+  houseId     String
+  floorId     String
+  vendor      String
+  service     String
+  amount      Decimal             @db.Decimal(12, 2)
+  status      VendorPaymentStatus @default(DUE)
+  method      String
+  reference   String?
+  invoiceDate DateTime
+  dueDate     DateTime?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  house House @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+
+  @@map("vendor_payment")
 }
 
 model LedgerEntry {
-  id          String         @id @default(cuid())
+  id          String        @id @default(cuid())
   houseId     String
   expenseId   String?
   date        DateTime
   description String
   category    String
   paidBy      String?
-  amount      Decimal        @db.Decimal(12, 2)
+  amount      Decimal       @db.Decimal(12, 2)
   sharedAmong String?
-  splitType   ShareStrategy  @default(EQUAL)
-  eachShare   Decimal?       @db.Decimal(12, 2)
+  splitType   ShareStrategy @default(EQUAL)
+  eachShare   Decimal?      @db.Decimal(12, 2)
   notes       String?
-  createdAt   DateTime       @default(now())
+  createdAt   DateTime      @default(now())
 
-  house   House   @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  house   House    @relation(fields: [houseId], references: [id], onDelete: Cascade)
   expense Expense? @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+
+  @@map("ledger_entry")
 }
 
 model User {
@@ -197,9 +256,11 @@ model User {
   updatedAt DateTime  @updatedAt
   lastSeen  DateTime?
 
-  houseId   String?
-  house     House?    @relation(fields: [houseId], references: [id], onDelete: SetNull)
-  floors    UserFloor[]
+  houseId String?
+  house   House?      @relation(fields: [houseId], references: [id], onDelete: SetNull)
+  floors  UserFloor[]
+
+  @@map("user")
 }
 
 model UserFloor {
@@ -208,8 +269,27 @@ model UserFloor {
   floorId String
   role    Role   @default(RESIDENT)
 
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  floor   Floor  @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
 
   @@unique([userId, floorId])
+  @@map("user_floor")
+}
+
+model Resident {
+  id        String   @id @default(cuid())
+  houseId   String
+  floorId   String
+  name      String
+  role      String   @default("Resident")
+  contact   String
+  avatarUrl String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  house House @relation(fields: [houseId], references: [id], onDelete: Cascade)
+  floor Floor @relation(fields: [floorId], references: [id], onDelete: Cascade)
+
+  @@unique([houseId, contact])
+  @@map("resident")
 }

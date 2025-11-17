@@ -13,9 +13,9 @@
   --panel-aurora-bg: linear-gradient(140deg, rgba(22, 78, 99, 0.85), rgba(56, 189, 248, 0.55), rgba(99, 102, 241, 0.65));
   --panel-aurora-border: rgba(186, 230, 253, 0.4);
   --panel-aurora-shadow: 0 35px 80px rgba(14, 165, 233, 0.35);
-  --panel-midnight-bg: linear-gradient(150deg, rgba(10, 10, 26, 0.95), rgba(33, 50, 103, 0.7));
-  --panel-midnight-border: rgba(148, 163, 184, 0.25);
-  --panel-midnight-shadow: 0 35px 80px rgba(12, 12, 39, 0.65);
+  --panel-midnight-bg: linear-gradient(140deg, rgba(255, 82, 168, 0.95), rgba(108, 99, 255, 0.85), rgba(20, 184, 166, 0.75));
+  --panel-midnight-border: rgba(244, 187, 255, 0.6);
+  --panel-midnight-shadow: 0 40px 90px rgba(54, 19, 84, 0.7);
   --panel-cobalt-bg: linear-gradient(140deg, rgba(15, 118, 255, 0.75), rgba(59, 130, 246, 0.55), rgba(14, 165, 233, 0.5));
   --panel-cobalt-border: rgba(191, 219, 254, 0.35);
   --panel-cobalt-shadow: 0 30px 70px rgba(8, 47, 73, 0.5);
@@ -79,9 +79,9 @@ html[data-theme="light"] {
   --panel-aurora-bg: linear-gradient(145deg, rgba(255, 228, 230, 0.95), rgba(248, 196, 249, 0.85), rgba(190, 227, 248, 0.9));
   --panel-aurora-border: rgba(236, 72, 153, 0.35);
   --panel-aurora-shadow: 0 30px 60px rgba(216, 180, 254, 0.35);
-  --panel-midnight-bg: linear-gradient(160deg, rgba(230, 243, 255, 0.95), rgba(211, 227, 255, 0.85), rgba(164, 200, 255, 0.8));
-  --panel-midnight-border: rgba(59, 130, 246, 0.25);
-  --panel-midnight-shadow: 0 30px 65px rgba(59, 130, 246, 0.35);
+  --panel-midnight-bg: linear-gradient(150deg, rgba(255, 180, 228, 0.95), rgba(184, 197, 255, 0.9), rgba(164, 232, 254, 0.85));
+  --panel-midnight-border: rgba(147, 197, 253, 0.6);
+  --panel-midnight-shadow: 0 35px 70px rgba(147, 197, 253, 0.5);
   --panel-cobalt-bg: linear-gradient(150deg, rgba(224, 231, 255, 0.95), rgba(199, 210, 254, 0.9), rgba(191, 219, 254, 0.9));
   --panel-cobalt-border: rgba(59, 72, 139, 0.2);
   --panel-cobalt-shadow: 0 25px 55px rgba(59, 72, 139, 0.3);

@@ -6,7 +6,9 @@
     "dev": "cross-env PORT=5003 next dev",
     "build": "next build",
     "start": "cross-env PORT=5003 next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "playwright test",
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",
@@ -19,7 +21,7 @@
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
-    "cross-env": "^7.0.3",
+    "@playwright/test": "^1.56.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
@@ -28,6 +30,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.0.1",
     "tailwindcss": "^4",
+    "tsx": "^4.20.6",
     "typescript": "^5"
   }
 }

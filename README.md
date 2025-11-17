@@ -52,9 +52,16 @@ Run `npx prisma studio` anytime to edit the data with a table view.
 4. When you are ready to host 24×7, run the Next.js app via `pm2`/`systemd` or a lightweight Docker Compose stack (Next.js + Postgres + optional MinIO for receipts) and keep the tunnel running as a service.
 
 ## Next Steps
-- Wire Prisma queries + actions to replace the mock data that currently powers the dashboard.
-- Add auth (Clerk, Lucia, or Supabase Auth) and map users to floors via the `UserFloor` table.
+- Lock down auth (Clerk, Lucia, or Supabase Auth), add middleware to guard API routes, and map users to floors via the `UserFloor` table.
+- Import the real historical ledger/vendor data (either via CSV importer or Prisma scripts) so the UI reflects the live spreadsheet, not just the seed data.
 - Build CSV/Excel importers so existing ledger files can be uploaded directly.
 - Add automation jobs (Node cron or Temporal) to remind residents when payables exceed a threshold and to snapshot balances monthly.
 
 The `docs/` images remain untouched if you ever need to reference the legacy formulas again.
+
+## Testing
+1. Install the Playwright browsers once: `npx playwright install`
+2. Start the dev server (or point `PLAYWRIGHT_BASE_URL` at your running host): `npm run dev`
+3. In a second terminal, execute the suite: `npm test`
+
+Tests live under `tests/e2e/` and cover dashboard rendering, adding expenses, and both payment scenarios. Traces/videos are captured on the first retry to simplify debugging failures.

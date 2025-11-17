@@ -30,6 +30,19 @@ export type TransferRecord = {
   reference?: string;
 };
 
+export type VendorPaymentRecord = {
+  id: string;
+  vendor: string;
+  service: string;
+  amount: number;
+  from: string;
+  invoiceDate: string;
+  dueDate: string;
+  status: "PAID" | "DUE" | "SCHEDULED";
+  method: string;
+  reference: string;
+};
+
 export type ProjectItem = {
   id: string;
   name: string;
@@ -195,6 +208,81 @@ export const transfers: TransferRecord[] = [
   { id: "p15", date: "Sep-25", from: "Floor-1", to: "Floor-2", amount: 3500, recordedOn: "03 Sep 2025" },
   { id: "p16", date: "Oct-25", from: "Floor-1", to: "Floor-2", amount: 3500, recordedOn: "03 Oct 2025" },
   { id: "p17", date: "Nov-25", from: "Floor-1", to: "Floor-2", amount: 3500, recordedOn: "03 Nov 2025" },
+];
+
+export const vendorPayments: VendorPaymentRecord[] = [
+  {
+    id: "vendor-1",
+    vendor: "Crystal Clean Services",
+    service: "Common area cleaning",
+    amount: 18500,
+    from: "Floor-1",
+    invoiceDate: "2025-10-28",
+    dueDate: "2025-11-05",
+    status: "PAID",
+    method: "UPI",
+    reference: "UPI-CCS-1125",
+  },
+  {
+    id: "vendor-2",
+    vendor: "LiftCare AMC",
+    service: "Lift maintenance contract",
+    amount: 32600,
+    from: "Floor-2",
+    invoiceDate: "2025-10-15",
+    dueDate: "2025-11-15",
+    status: "DUE",
+    method: "Bank transfer",
+    reference: "NEFT-LC-2231",
+  },
+  {
+    id: "vendor-3",
+    vendor: "Aquaflow Systems",
+    service: "Hydro tank sensors",
+    amount: 14250,
+    from: "Floor-3",
+    invoiceDate: "2025-11-01",
+    dueDate: "2025-11-12",
+    status: "SCHEDULED",
+    method: "UPI",
+    reference: "UPI-AFS-4578",
+  },
+  {
+    id: "vendor-4",
+    vendor: "SkyWatch Security",
+    service: "CCTV storage + maintenance",
+    amount: 9800,
+    from: "Floor-1",
+    invoiceDate: "2025-10-20",
+    dueDate: "2025-11-03",
+    status: "PAID",
+    method: "Credit card",
+    reference: "POS-SW-7781",
+  },
+  {
+    id: "vendor-5",
+    vendor: "GreenTouch Landscaping",
+    service: "Garden upkeep & consumables",
+    amount: 12600,
+    from: "Floor-2",
+    invoiceDate: "2025-10-30",
+    dueDate: "2025-11-10",
+    status: "DUE",
+    method: "UPI",
+    reference: "UPI-GTL-8894",
+  },
+  {
+    id: "vendor-6",
+    vendor: "BlueNova Energy",
+    service: "Solar cleaning quarterly",
+    amount: 15400,
+    from: "Floor-4",
+    invoiceDate: "2025-09-28",
+    dueDate: "2025-10-05",
+    status: "PAID",
+    method: "Bank transfer",
+    reference: "NEFT-BN-9915",
+  },
 ];
 
 export const projectItems: ProjectItem[] = [
