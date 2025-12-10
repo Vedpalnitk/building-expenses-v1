@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules
+.next
+build
+dist
+
+# VCS & logs
+.git
+.gitignore
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and local overrides
+.env
+.env.*
+.envrc
+*.local
+
+# Tests, coverage, tooling
+coverage
+playwright-report
+test-results
+.eslintcache
+.turbo
+
+# Runtime uploads/cache
+public/uploads
+tmp
